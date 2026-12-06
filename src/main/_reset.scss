@@ -49,7 +49,11 @@
 // rendering goes to the scope root.
 @include scope.root(':where(html)') {
     @if not cfg.$scope {
+        // clip, not hidden: hidden makes the box a scroll container and breaks
+        // position: sticky inside it. The hidden line is the fallback for
+        // browsers without clip (before Safari 16).
         overflow-x: hidden;
+        overflow-x: clip;
         scrollbar-gutter: stable;
         @if cfg.$scroll-behavior != auto { scroll-behavior: cfg.$scroll-behavior; }
         -webkit-text-size-adjust: none;
@@ -62,7 +66,10 @@
 
 @include scope.root(':where(body)') {
     @if cfg.$user-select != auto { user-select: cfg.$user-select; }
-    @if not cfg.$scope { overflow-x: hidden; }
+    @if not cfg.$scope {
+        overflow-x: hidden;
+        overflow-x: clip;
+    }
     font-size: var(--fs-p);
     font-weight: var(--font-weight);
     line-height: cfg.$line-height;

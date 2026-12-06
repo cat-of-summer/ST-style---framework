@@ -16,6 +16,13 @@ Markup uses attributes instead of classes:
 <button scale="hover" shadow="hover active">Click</button>
 ```
 
+> [!warning] 1rem = 10px
+> Масштаб по умолчанию - `1rem = 10px`, а не 16px: rem из сторонних сниппетов и библиотек выйдет в 1,6 раза
+> мельче. Для сторонних UI kit - `$scale: false` и `$font-size: 16px` (см. ниже).
+
+Брейкпоинты (префикс действует от `min-width` и выше): `xs` 360px, `sm` 576px, `md` 768px, `lp` 1024px,
+`lg` 1280px, `dt` 1536px, `xl` 1920px - например `col="12 sm-6 lp-4"`, `m="3 lg-6"`.
+
 ## Документация
 
 Документация лежит в пакете и совпадает с установленной версией:

@@ -6,6 +6,22 @@
 
 Исходник: `src/main/index.scss` → собирается в `dist/main.min.css`. Authored в SCSS (partials в `src/main/`, конфиг в `src/main/_config.scss`); сборка — `npm run build`. Этот документ описывает **скомпилированный** CSS и разметку.
 
+> [!warning] 1rem = 10px, а не 16px
+> По умолчанию `1rem` равен **10px** (`html { font-size: 62.5% }` или шкала в `vw`), поэтому rem из сторонних
+> сниппетов, библиотек и UI kit выйдет в 1,6 раза мельче: `1.6rem` здесь 16px, а не 25,6px. Размер из
+> макета делится на `font` (16px → `1.6rem`). Чужому коду с `1rem = 16px` нужны `$scale: false` и
+> `$font-size: 16px` ("Сторонний UI kit"); страницам внутри чужого интерфейса - `$scope`.
+
+**Брейкпоинты** (префикс подключается с `min-width`, без префикса - с 0px): `xs` 360px, `sm` 576px, `md` 768px,
+`lp` 1024px, `lg` 1280px, `dt` 1536px, `xl` 1920px. Работают во всех адаптивных атрибутах:
+
+```html
+<div col="12 sm-6 lp-4" m="3 lg-6" ds="none md-block" lc="3 dt-0">
+```
+
+Значение действует вверх, пока его не перекроет следующий префикс: `col="12 lp-4"` - 12 колонок до 1023px и
+по 4 колонки (3 в ряд) на всех ширинах от 1024px, включая `dt` и `xl`. Подробнее - "Брейкпоинты".
+
 ## Что это
 
 `main` — основной бандл CSS-фреймворка ST_style. Реализует систему утилитарных HTML-атрибутов, CSS-сброс, типографику, систему отступов, grid-сетку, управление видимостью и базовые компоненты (`icon`, `mask`, `shape`, `editor`).
@@ -89,6 +105,8 @@
 | `textarea rows="8"` в одну строку | до 1.4: `field-sizing: content` у всех `textarea` | с 1.4 исправлено; на старой версии - `field-sizing: fixed` на поле |
 | UI kit (Primer, Bootstrap) после подключения мельче в 1.6 раза | `html { font-size: 62.5% }`: по умолчанию `1rem = 10px`, а kit рассчитан на `1rem = 16px` | `$scale: false` и `$font-size: 16px` ("Сторонний UI kit") |
 | Атрибут `fs="…"` ничего не меняет | такого атрибута нет | размер шрифта - `tx`, вес - `fw`, обрезка строк - `lc` |
+| Сайдбар с `position: sticky` не прилипает | `overflow-x: hidden` на предке: элемент становится scroll-контейнером, и sticky считается от него, а не от окна | reset ставит на `html` и `body` `overflow-x: clip`. На своих обёртках - `overflow-x: clip` вместо `hidden`; цепочку предков проверяет `getComputedStyle(el).overflowX` |
+| Сетка на широком экране не такая, как на узком (лишняя колонка на `dt`/`xl`) | где-то в `col` стоит значение с префиксом `dt-` или `xl-`: `col="12 lp-4 dt-3"` - это 4 колонки, а не 3 | искать `dt-`/`xl-` в разметке: `grep -rn 'col="[^"]*(dt|xl)-' .`. Сам фреймворк сетку на `dt` не меняет |
 | Непонятно, какое правило дало элементу размер | - | "Почему у элемента такой размер" ниже |
 | Браузерная рамка фокуса не в цветах проекта | reset возвращает UA-рамку для `:focus-visible` | `:root { --focus-ring: 2px solid …; --focus-offset: 2px }` ("CSS Reset → Фокус") |
 | Капс в плашке или кнопке сидит выше центра | над прописными остаётся место под выносные элементы шрифта | атрибут `trim`, высоту макета - `@include st.trim-pad()` ("Атрибут `trim`") |
@@ -300,6 +318,12 @@ Kit считает `1rem = 16px`, а st-style по умолчанию стави
 | `body`: `font-size`, `font-weight`, `line-height`, `overflow-wrap`, `hyphens`, `user-select` | `body` | `.st-ui` |
 | `html`: сглаживание шрифта, `text-rendering` | `html` | `.st-ui` |
 | `html`: шкала `font-size`, `overflow-x`, `scrollbar-gutter`, `scroll-behavior`, `text-size-adjust`; `body`: `overflow-x`, правка `position: fixed` | выводятся | не выводятся: страница принадлежит хосту |
+
+> [!note] Sticky и `overflow-x` под `$scope`
+> Под `$scope` reset не ставит `overflow-x` на `html` и `body`: страница принадлежит хосту. Если хост
+> гасит горизонтальную прокрутку через `overflow-x: hidden` на `html`, `body` или обёртке, эти элементы
+> становятся scroll-контейнерами, и `position: sticky` внутри `.st-ui` не прилипает к окну. Решение на
+> стороне хоста: `overflow-x: clip` вместо `hidden` (запасное `hidden` оставить строкой выше для старых браузеров).
 | `@property`, `@keyframes` | глобально | глобально |
 
 - `$scope` требует `$scale: false`: `html` остаётся за хостом, `1rem` - его корневой размер. Сборка с
@@ -549,8 +573,8 @@ html { font-size: 2.7777777778vw }                                  /* <360: ш�
 
 - **`img`: `width: 100%; height: auto; object-fit: cover; object-position: center`** - картинка во всю ширину родителя, высота по пропорциям файла. Заполнить бокс заданной высоты (фото карточки, фон блока) - атрибут `cover` на `img`: `width/height: 100%`, `object-fit: cover` обрежет лишнее. С `aspect-ratio` бокс задан и без `cover`: картинка обрежется, а не растянется. `height: 100%` по умолчанию не ставится: процентная высота работает только при родителе с заданной высотой, иначе у `position: absolute` картинка получает высоту containing block и режется в полоску, а в grid и с `aspect-ratio` высота ссылается сама на себя и строка сетки едет
 - `iframe`: `width: 100%; height: 100%` - встраиванию (видео, карта) нужна обёртка с размером или `aspect-ratio`
-- `html`: `font-size` в `vw` по брейкпоинтам (см. "Масштабирование"), `overflow-x: hidden`, `scrollbar-gutter: stable`, `scroll-behavior` из `$scroll-behavior` (по умолчанию `smooth`, см. выноску про GSAP ниже), `text-size-adjust: none`, `-webkit-font-smoothing: antialiased`, `-moz-osx-font-smoothing: grayscale`, `text-rendering: optimizeLegibility`
-- `body`: `overflow-x: hidden`, `font-size: var(--fs-p)`, `line-height` из `$line-height` (по умолчанию `1`), `overflow-wrap: break-word`, `hyphens` из `$hyphens` (по умолчанию `auto`); `user-select` — только при `$user-select: none`
+- `html`: `font-size` в `vw` по брейкпоинтам (см. "Масштабирование"), `overflow-x: clip` (запасное `hidden` для браузеров без `clip`; `clip` не делает элемент scroll-контейнером, поэтому `position: sticky` внутри работает), `scrollbar-gutter: stable`, `scroll-behavior` из `$scroll-behavior` (по умолчанию `smooth`, см. выноску про GSAP ниже), `text-size-adjust: none`, `-webkit-font-smoothing: antialiased`, `-moz-osx-font-smoothing: grayscale`, `text-rendering: optimizeLegibility`
+- `body`: `overflow-x: clip` (запасное `hidden`), `font-size: var(--fs-p)`, `line-height` из `$line-height` (по умолчанию `1`), `overflow-wrap: break-word`, `hyphens` из `$hyphens` (по умолчанию `auto`); `user-select` — только при `$user-select: none`
 - ширина `html` и `body` не задаётся: при классической полосе прокрутки `100vw` сделал бы их шире окна на ширину полосы
 - место под полосу прокрутки зарезервировано всегда (`scrollbar-gutter: stable`): макет не сдвигается, когда полоса появляется или скролл блокируют через `overflow: hidden` на `html`/`body`. Блокировкам, которые ставят `body` в `position: fixed` inline-стилем, reset задаёт `width: auto !important; right: 0`, чтобы `body` не заходил под зарезервированное место. На оверлейных полосах (macOS, мобильные) правило ничего не меняет. Отключить — `html { scrollbar-gutter: auto }`
 - `vertical-align: middle` — только у медиа (`svg`, `img`, `video`, `canvas`, `iframe`), полей (`input`, `select`, `textarea`, `button`, `meter`, `progress`), `span[checkbox|radio]` и `[icon~="inline"]`. Строчный текст (`mark`, `code`, `a`, `span`) стоит на `baseline`: с `middle` строчный элемент другого размера проседал ниже строки на 1–2px
@@ -1047,6 +1071,11 @@ min-content (в отличие от голого `1fr`). Длинное слов
 <div col="4 start-2">      <!-- span 4, начало со 2-й -->
 <div col="4 lg-start-4">   <!-- span 4 (xs), start-4 на lg+ -->
 ```
+
+> [!warning] Колонки наследуются вверх
+> `col="12 sm-6 lp-4 dt-3"` даёт 3 колонки на `lp`/`lg` и 4 на `dt`: каждый префикс действует до следующего.
+> Нужны три колонки на любой ширине от `lp` - не ставьте `dt-` и `xl-`. Разметку из примеров
+> (`examples/cards.html` намеренно показывает 4 колонки на `dt`) копируйте вместе с префиксами.
 
 **Доступные значения span**: 1–12 для каждого брейкпоинта (`xs`, `sm`, `md`, `lp`, `lg`, `dt`, `xl`).
 
