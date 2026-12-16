@@ -60,7 +60,7 @@
 
 <div class="toc">
   <a href="#scale">шкала</a><a href="#mt">mt / mb</a><a href="#m">m (оба)</a>
-  <a href="#pad">p / pt / pb</a><a href="#resp">по брейкпоинтам</a><a href="#step">--space-step</a>
+  <a href="#pad">p / pt / pb</a><a href="#resp">по брейкпоинтам</a><a href="#step">--space-step</a><a href="#section">section</a>
 </div>
 
 <hr class="sep">
@@ -196,6 +196,30 @@
   <div class="note">Шаг задан в <code class="k">rem</code>, поэтому отступы масштабируются вместе
     с <code class="k">html { font-size: …vw }</code>: внутри брейкпоинта пропорции отступов и
     шрифта не меняются. Подробнее о шкале — в <a href="typography.html">typography</a>.</div>
+</div>
+
+<!-- ═══════════ section ═══════════ -->
+<div class="case" id="section">
+  <h2 tx="h3">7 · Ритм секций: <code class="k">section</code> и <code class="k">--section-pad</code></h2>
+  <p class="desc" style="margin-top:0"><code class="k">section</code> ставит
+    <code class="k">padding-block</code> из токенов <code class="k">--section-pad-sm</code>,
+    <code class="k">--section-pad</code>, <code class="k">--section-pad-lg</code>. Значения токенов
+    меняются по брейкпоинтам (по умолчанию на md и lp), поэтому у атрибута нет чисел: сузь окно -
+    отступы станут меньше.</p>
+  <div class="demo">
+    <span class="ruler">section</span>
+    <div class="box" section id="sec-md"><div class="inner">--section-pad</div></div>
+    <span class="ruler">section="sm lp-lg"</span>
+    <div class="box" section="sm lp-lg" id="sec-sm-lg"><div class="inner">sm, с lp - lg</div></div>
+    <span class="ruler">section="start-none" - без верхнего отступа (первая секция под шапкой)</span>
+    <div class="box" section="start-none" id="sec-start-none"><div class="inner">start-none</div></div>
+    <span class="ruler">style="--section-pad: 2rem" - своё значение на одной секции</span>
+    <div class="box" section style="--section-pad: 2rem" id="sec-local"><div class="inner">--section-pad: 2rem</div></div>
+  </div>
+  <pre class="code"><code>&lt;section section&gt;&lt;div container&gt;…&lt;/div&gt;&lt;/section&gt;
+
+/* свой блок без атрибута - тот же токен */
+.hero { padding-block: var(--section-pad-lg); }</code></pre>
 </div>
 
 </div><!-- /wrap -->

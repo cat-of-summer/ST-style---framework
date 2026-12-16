@@ -87,6 +87,23 @@ $font-weights: (             // [fw="<key>"] → --fw-<key>
 // ── Spacing ─────────────────────────────────────────────────────────────────
 $space-step: 0.4rem !default;   // base unit → --space-step
 
+// ── Section rhythm ──────────────────────────────────────────────────────────
+// Vertical padding of page sections → --section-pad-sm / --section-pad /
+// --section-pad-lg on :root, applied by [section] (padding-block) and by
+// project blocks via var(--section-pad). Key = size (sm, md, lg; md is the
+// plain --section-pad); value = per-breakpoint map: `base` has no media query,
+// a breakpoint name applies from its min. A number is a multiple of
+// --space-step, a length is used as is. A step without a value keeps the
+// previous one. The project map is deep-merged into the defaults: pass only
+// what changes, `null` drops a default step:
+//   $section-pads: (md: (base: 10, lg: 24), lg: (md: null))
+$section-pads-defaults: (
+  sm: (base: 8,  md: 10, lp: 12),   // 32 / 40 / 48px at the design width
+  md: (base: 12, md: 16, lp: 20),   // 48 / 64 / 80px
+  lg: (base: 16, md: 22, lp: 30),   // 64 / 88 / 120px
+);
+$section-pads: () !default;
+
 // ── Reset behaviour ─────────────────────────────────────────────────────────
 // body user-select. `auto` (default) emits nothing; `none` forbids text
 // selection site-wide (landings) while inputs and contenteditable stay selectable.

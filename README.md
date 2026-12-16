@@ -149,7 +149,9 @@ design width, emitted in rem; omit it to keep the container fluid there) and
 `gutter` (the `[container]` horizontal padding in px at the design width; a step
 without it keeps the previous one). Other
 `main` knobs are scales (`$space-max`/`$gap-max`/`$lc-max`), `$space-step`,
-the typography tokens `$font-sizes`/`$font-weights`, `$scale` (`true` — vw scale,
+the typography tokens `$font-sizes`/`$font-weights`, `$section-pads` (section rhythm per
+breakpoint → `--section-pad-sm`/`--section-pad`/`--section-pad-lg`, applied by the `section` attribute;
+deep-merged into the defaults, so pass only what changes), `$scale` (`true` — vw scale,
 `false` — fixed rem, see «Без масштабирования»), `$user-select` (`auto` by
 default; `none` forbids text selection on `body`, inputs and contenteditable stay
 selectable), `$line-height` and `$hyphens` for `body` (`1` and `auto` by default;
@@ -197,7 +199,7 @@ relevant bundle:
 ```
 
 Runtime theming (colours, step sizes, durations) is done with CSS custom
-properties - override `--space-step`, `--fs-h1`, `--td-fast`, … in your own CSS.
+properties - override `--space-step`, `--fs-h1`, `--section-pad`, `--td-fast`, … in your own CSS.
 Utility and effect knobs (`--color`, `--glow-color`, `--underline-offset`, …) are
 never declared on the element: defaults are `var()` fallbacks, so a value set on
 `:root` or on a parent (`.card:hover { --glow-color: … }`) reaches it by plain

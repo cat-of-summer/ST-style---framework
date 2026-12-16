@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use 'sass:list';
 @use 'sass:math';
+@use 'sass:meta';
 @use 'config' as cfg;
 @use 'scope';
 
@@ -20,6 +21,62 @@
     @each $name, $val in cfg.$font-weights {
         --fw-#{$name}: #{$val};
     }
+}
+
+// ── Section rhythm: --section-pad-sm / --section-pad / --section-pad-lg ────
+// From $section-pads: `base` goes into :root as is, a breakpoint key into
+// :root under its min-width. A number is N × --space-step (resolved on :root:
+// --space-step overridden on a wrapper does not change it), a length is as is.
+$section-sizes: (sm, md, lg);
+$pads: map.deep-merge(cfg.$section-pads-defaults, cfg.$section-pads);
+
+@function section-token($size) {
+  @if $size == md { @return --section-pad; }
+  @return --section-pad-#{$size};
+}
+
+@function section-value($v) {
+  @if meta.type-of($v) != number { @error '$section-pads: a number or a length, got `#{$v}`.'; }
+  @if math.is-unitless($v) { @return calc(#{$v} * var(--space-step)); }
+  @return $v;
+}
+
+@each $size, $steps in $pads {
+  @if not list.index($section-sizes, $size) {
+    @error '$section-pads: unknown size `#{$size}`. Known: #{$section-sizes}.';
+  }
+  @if meta.type-of($steps) != map { @error '$section-pads: `#{$size}` takes a map (base: …, md: …), got `#{$steps}`.'; }
+  @each $bp, $v in $steps {
+    @if $bp != base and not map.has-key(cfg.$breakpoints, $bp) {
+      @error '$section-pads: unknown breakpoint `#{$bp}` in `#{$size}`. Known: base, #{map.keys(cfg.$breakpoints)}.';
+    }
+  }
+}
+@each $size in $section-sizes {
+  @if not map.has-key($pads, $size) or map.get($pads, $size, base) == null {
+    @error '$section-pads: `#{$size}` needs a `base` value.';
+  }
+}
+
+@include scope.root(':root') {
+    @each $size in $section-sizes {
+        #{section-token($size)}: #{section-value(map.get($pads, $size, base))};
+    }
+}
+
+@each $bp, $data in cfg.$breakpoints {
+  $decls: ();
+  @each $size in $section-sizes {
+    $v: map.get($pads, $size, $bp);
+    @if $v != null { $decls: map.set($decls, section-token($size), section-value($v)); }
+  }
+  @if list.length(map.keys($decls)) > 0 {
+    @media (min-width: map.get($data, min)) {
+      @include scope.root(':root') {
+        @each $name, $v in $decls { #{$name}: #{$v}; }
+      }
+    }
+  }
 }
 
 // ── html font-size scale ────────────────────────────────────────────────

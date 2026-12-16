@@ -2,6 +2,19 @@
 @use 'config' as cfg;
 @use 'scope';
 
+// [section] values and one breakpoint step of its rules (used below).
+$section-values: (sm: var(--section-pad-sm), md: var(--section-pad), lg: var(--section-pad-lg), none: 0px);
+
+@mixin section-step($prefix) {
+  @each $name, $v in $section-values {
+    *[section~="#{$prefix}#{$name}"] { --section-size: #{$v}; }
+  }
+  @each $name, $v in $section-values {
+    *[section~="#{$prefix}start-#{$name}"] { --section-start: #{$v}; }
+    *[section~="#{$prefix}end-#{$name}"] { --section-end: #{$v}; }
+  }
+}
+
 @include scope.scoped {
 
 // [m] / [mt] / [mb] — vertical margin in --space-step units.
@@ -43,6 +56,24 @@
       *:is([p~="#{$bp}-#{$i}"], [pt~="#{$bp}-#{$i}"]) { --pt: #{$i}; }
       *:is([p~="#{$bp}-#{$i}"], [pb~="#{$bp}-#{$i}"]) { --pb: #{$i}; }
     }
+  }
+}
+
+// [section] — section rhythm: padding-block from the --section-pad* tokens.
+// Size: sm | md | lg | none (both sides); start-<size> / end-<size> set one
+// side and win over the size at any step; <bp>- prefix as everywhere.
+// --section-size is resolved on the element, so the sides follow it.
+*[section] {
+  --section-size: var(--section-pad);
+  --section-start: var(--section-size);
+  --section-end: var(--section-size);
+  padding-block: var(--section-start) var(--section-end);
+}
+
+@include section-step('');
+@each $bp, $data in cfg.$breakpoints {
+  @media (min-width: map.get($data, min)) {
+    @include section-step('#{$bp}-');
   }
 }
 
