@@ -97,6 +97,7 @@ $space-step: 0.4rem !default;   // base unit → --space-step
 // previous one. The project map is deep-merged into the defaults: pass only
 // what changes, `null` drops a default step:
 //   $section-pads: (md: (base: 10, lg: 24), lg: (md: null))
+// Default steps whose breakpoint is not in $breakpoints are skipped.
 $section-pads-defaults: (
   sm: (base: 8,  md: 10, lp: 12),   // 32 / 40 / 48px at the design width
   md: (base: 12, md: 16, lp: 20),   // 48 / 64 / 80px

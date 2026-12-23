@@ -43,6 +43,15 @@ test('project map is deep-merged: a length is kept, null drops a step, new steps
   assert.deepEqual(t['min-width: 1280px'], { '--section-pad': 'calc(24 * var(--space-step))' });
 });
 
+test('custom $breakpoints without md / lp: default steps are skipped, null for them is allowed', () => {
+  const bp = '$breakpoints: (sm: (min: 480px), xl: (min: 1200px))';
+  assert.deepEqual(Object.keys(tokens(build(bp))), ['']);
+  const t = tokens(build(`${bp}, $section-pads: (sm: (md: null, lp: null), md: (md: null, lp: null, xl: 20))`));
+  assert.deepEqual(Object.keys(t).sort(), ['', 'min-width: 1200px']);
+  assert.deepEqual(t['min-width: 1200px'], { '--section-pad': 'calc(20 * var(--space-step))' });
+  assert.throws(() => build(`${bp}, $section-pads: (md: (md: 20))`), /unknown breakpoint `md`/);
+});
+
 test('[section]: padding-block from the tokens, sizes, sides and breakpoint prefixes', () => {
   const css = build();
   assert.match(css, /\*\[section\]\{--section-size: ?var\(--section-pad\);--section-start: ?var\(--section-size\);--section-end: ?var\(--section-size\);padding-block:var\(--section-start\) var\(--section-end\)\}/);
@@ -60,6 +69,7 @@ test('$scope: tokens and rules stay inside the scope root', () => {
 
 test('config mistakes stop the build', () => {
   assert.throws(() => build('$section-pads: (md: (tablet: 10))'), /unknown breakpoint `tablet`/);
+  assert.throws(() => build('$section-pads: (md: (tablet: null))'), /unknown breakpoint `tablet`/);
   assert.throws(() => build('$section-pads: (xl: (base: 10))'), /unknown size `xl`/);
   assert.throws(() => build('$section-pads: (md: (base: none))'), /a number or a length/);
   assert.throws(() => build('$section-pads: (md: (base: null))'), /needs a `base` value/);
