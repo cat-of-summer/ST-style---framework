@@ -12,7 +12,10 @@
 // go on the scope root or are left out (see scope.root).
 @include scope.scoped {
 
-:where(*:not(svg, svg *, img, video, canvas, iframe), *::before, *::after) {
+// symbol, use: the copy that <use> draws lives in a shadow tree with no svg ancestor,
+// so `svg *` misses it. Firefox applies page rules there: the unset would drop the
+// icon's fill and stroke.
+:where(*:not(svg, svg *, symbol, symbol *, use, img, video, canvas, iframe), *::before, *::after) {
     all: unset;
     display: revert;
     box-sizing: border-box;

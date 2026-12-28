@@ -116,6 +116,7 @@
 | GSAP ScrollTrigger: съезжают пины и точки `start`/`end`, особенно после перезагрузки или ресайза | `scroll-behavior: smooth` на `html` превращает сброс прокрутки при замерах в анимацию | `$scroll-behavior: auto` ("CSS Reset") |
 | Отступы секций правятся в каждом блоке по отдельности | у блоков свои числа и медиазапросы вместо общего токена | `section` в разметке или `padding-block: var(--section-pad)` в SCSS блока, значения - `$section-pads` или токены на `:root` ("Ритм секций") |
 | У секции с `section` пропал нижний отступ | на том же элементе `p`/`pt`/`pb`: `pt="0"` обнуляет и `--pb` | убрать `p*` с секции; сторону убирает `section="start-none"` |
+| В Firefox не видны иконки из спрайта (`<svg><use href="sprite.svg#icon">`) | st-style до 1.7.2: копия внутри `<use>` лежит в теневом дереве без предка `svg`, и `all: unset` снимал с неё `fill` и `stroke` | обновить st-style: reset пропускает `symbol`, `symbol *` и `use` |
 | Пропали отступы, маркеры, подчёркивания | `all: unset` | "CSS Reset → Что снимает reset и как вернуть" |
 
 ### Почему у элемента такой размер
@@ -620,7 +621,7 @@ SCSS (`padding-block: var(--section-pad)`), поэтому ритм сайта �
 Фреймворк включает полный сброс браузерных стилей:
 
 ```css
-:where(*:not(svg, svg *, img, video, canvas, iframe), *::before, *::after) {
+:where(*:not(svg, svg *, symbol, symbol *, use, img, video, canvas, iframe), *::before, *::after) {
     all: unset;
     display: revert;
     box-sizing: border-box;
